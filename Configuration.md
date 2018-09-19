@@ -130,3 +130,51 @@ ny.config['freesurfer_subject_paths'] = '/Volumes/server/Freesurfer_subjects:~/d
 ny.config['freesurfer_subject_paths']
 #=> ['/Volumes/server/Freesurfer_subjects', '/Users/nben/data/subjects']
 ```
+
+## Configuring Neuropythy to Work with the HCP
+
+Neuropythy is capable of automatically integrating with the Human Connectome Project's
+Amazon S3 bucket. Neuropythy will present you with nested data structures representing individual
+HCP subjects and will silently download the relevant structure files as they are requested. To
+configure this behavior, follow these steps:
+* Make a directory somewhere to store the HCP subjects that are downloaded. The subjects won't be
+  downloaded all at once, but it will drastically speed up future loading of subjects if you cache
+  them on your local filesystem.
+* **Sign up for an HCP account.** You can do this at the [HCP's database
+  page](https://db.humanconnectome.org/).
+* Once you have an account, log into the database; near the top of the initial splash page is a cell
+  titles "WU-Minn HCP Data - 1200 Subjects" and inside this cell is a button for activating Amazon
+  S3 Access. When you activate this feature, you will be given an amazon "Key" and "Secret".
+* Copy and paste your key and secret into a file `~/.hcp-passwd` such that the contents are your key
+  followed by a colon followed by your secret, e.g., `mys3key:mys3secret`.
+* You should then make sure that the configuration variable `"hcp_credentials"` is set to
+  `"~/.hcp-passwd"` in your `~/.npythyrc` file (see Configuration, above). Additionally, set the
+  `"hcp_auto_download"` value is set to `true`, and set the `"hcp_auto_path"` variable to the
+  directory in which you plan to store the HCP subject data.
+  
+Note that the above steps will additionally enable auto-downloading of the retinotopic mapping
+database; if you are only interested in the structural data, you can set the `"hcp_auto_download"`
+variable to `"structure"`. If you do enable auto-downloading of the retinotopic maps, then the first
+time you examine an HCP subject, neuropythy will have to download the retinotopy database files,
+which are approximately 1 GB; it may appear as if neuropythy has frozen during this time, but it is
+probably just due to the download. Generally speaking, if your internet connection is relatively
+fast, you should not notice significant delays from downloading the HCP strucutral data otherwise.
+
+For more information about using the HCP module of neuropythy, see
+[this page](https://noahbenson.github.io/HCP-and-Neuropythy/).
+
+Additional notes:
+* Currently, only `'lowres-prf_*'` properties are available via neuropythy. The `'lowres-'` refers
+  to the fact that the pRF models were solved on the HCP fs_LR32k mesh rather than the
+  higher-resolution 59k mesh. Higher resolution solutions being available in the near future in a
+  new release of neuropythy and will be named `'prf_*'`, e.g., `'prf_polar_angle'`.
+* Low resolution and higher resolution pRF solutions are very similar; there is no need to be
+  concerned that the low-resolution pRF solutions are broadly missing the mark with respect to
+  the retinotopic maps of subjects.
+* If you enable pythons `logging` module to print info-level messages, then neuropythy will inform
+  you whenever it is about to download a large file; it does not print messages for the smaller
+  files that typically take only a few seconds to download. To configure this, use:
+  ```python
+  import logging
+  logging.getLogger().setLevel(logging.INFO)
+  ```
