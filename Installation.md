@@ -2,7 +2,7 @@
 
 Basic installation of neuropythy can be accomplished with [pip](https://pypi.org/project/pip/) or via the [github archive](https://github.com/noahbenson/neuropythy). Both of these should automatically install the core dependencies of neuropythy. Additional dependencies are recommended for plotting, registration, and Human Connectome Project integration. These are documented below.
 
-Make sure to read the page on [configuring neuropythy](./configuration) once you've installed it.
+Make sure to read the page on [configuring neuropythy](./Configuration) once you've installed it.
 
 ## Installation via Pip
 
