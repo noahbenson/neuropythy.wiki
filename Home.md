@@ -19,6 +19,5 @@ This wiki documents the [neuropythy library](https://github.com/noahbenson/neuro
 * [API Documentation](https://neuropythy.readthedocs.io/en/latest/)
 * [Examples](./Examples)
 * [Retinotopic Maps](./Retinotopy)
-* [Design Notes for Developers and Data Scientists](./Design)
 * [Additional Resources](./Resources)
 
