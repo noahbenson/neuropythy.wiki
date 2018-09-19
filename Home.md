@@ -14,10 +14,10 @@ This wiki documents the [neuropythy library](https://github.com/noahbenson/neuro
 
 ## Documentation
 
-* [Installation](/noahbenson/neuropythy/wiki/Installation)
-* [Configuring neuropythy](/noahbenson/neuropythy/wiki/Configuration)
+* [Installation](./wiki/Installation)
+* [Configuring neuropythy](./wiki/Configuration)
 * [API Documentation](https://neuropythy.readthedocs.io/en/latest/)
-* [Examples](/noahbenson/neuropythy/wiki/Examples)
-* [Retinotopic Maps](/noahbenson/neuropythy/wiki/Retinotopy)
-* [Additional Resources](/noahbenson/neuropythy/wiki/Resources)
+* [Examples](./wiki/Examples)
+* [Retinotopic Maps](./wiki/Retinotopy)
+* [Additional Resources](./wiki/Resources)
 
