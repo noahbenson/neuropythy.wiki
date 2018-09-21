@@ -1,5 +1,3 @@
-# Configuring Neuropythy
-
 Neuropythy is most useful when it knows where to find your FreeSurfer subject data or where you want
 it to store datasets or Human Connectome Project files. These configuration items can be set in a
 number of ways:
