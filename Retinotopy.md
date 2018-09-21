@@ -35,4 +35,186 @@ Both of neuropythy's methods for predicting retinotopy based on anatomy use an u
 
 ### Using `neuropythy.vision.predict_retinotopy`
 
+The `neuropythy.vision.predict_retinotopy` function takes one argument, a neuropythy subject object, and yields a pair of dictionaries `(lh_data, rh_data)` that contain the predicted retinotopy data. The data in the dictionaries are cortical surface properties: they are numpy arrays with one element for each vertex in the subject's relevant hemisphere.
 
+```python
+import neuropythy as ny
+
+sub = ny.freesurfer_subject('bert')
+(lh_retino, rh_retino) = ny.vision.predict_retinotopy(sub)
+
+tuple([sorted(retino.keys()) for retino in (lh_retino, rh_retino)])
+#=> (['angle', 'eccen', 'sigma', 'varea'],
+#=>  ['angle', 'eccen', 'sigma', 'varea'])
+
+(all(len(v) == sub.lh.vertex_count for v in lh_retino.values()),
+ all(len(v) == sub.rh.vertex_count for v in rh_retino.values()))
+#=> (True, True)
+```
+
+<a name="retinonames"/>
+The values in the returned dictionaries should be interpreted as follows (but see also `neuropythy.vision.as_retinotopy` below):
+
+* **`'angle'`**. The polar angle is reported in degrees of rotation around the visual field in the clockwise direction with `0°` indicating the upper vertical meridian. So `+90°` is the right horizontal meridian, `-90°` is the left horizontal meridian, and `±180°` is the lower vertical meridian.
+* **`'eccen'`**. The eccentricity is the distance of the pRF center from the fovea, reported in degrees of the visual field.
+* **`'sigma'`**. The pRF size or radius is the standard deviation of the Gaussian blob used to model the pRF in degrees of visual angle.
+* **`'varea'`**. The integer visual area label of each vertex; 0 indicates no visual area. The remaining visual areas can be found as follows:
+  ```python
+  import neuropythy as ny
+  mdl = ny.vision.retinotopy_model('benson17', 'lh')  # or 'rh'
+  mdl.area_id_to_name
+  #=> pmap({1:  'V1',   2: 'V2',  3: 'V3',  4: 'hV4',  5: 'VO1',
+  #=>       6:  'VO2',  7: 'LO1', 8: 'LO2', 9: 'TO1', 10: 'TO2',
+  #=>       11: 'V3b', 12: 'V3a'})
+  ```
+
+Once these maps have been generated, they can be saved to disk using `ny.save()`.
+
+### Using the `benson14_retinotopy` command
+
+An alternative method of predicting retinotopic maps using the Benson et al. (2014) method is to use the `benson14_retinotopy` command. If you have installed neuropythy, then you can call this command from bash as follows:
+
+```bash
+# Typical usage:
+python -m neuropythy benson14_retinotopy bert
+# Detailed options can be seen via -h or --help:
+python -m neuropythy benson14_retinotopy --help
+   The benson14_retinotopy command can be used to project the anatomically defined
+   template of retinotopy to a subject's left and right hemisphere(s).  At least
+   one subject id (either a freesurfer subject name, if SUBJECTS_DIR is set
+   appropriately in the environment, or a path to a subject directory) must be
+   given. In each subject's freesurfer directory, a variety of output data is
+   deposited:
+    * surf/lh.angle_benson14  surf/rh.angle_benson14
+      surf/lh.eccen_benson14  surf/rh.eccen_benson14
+      surf/lh.varea_benson14  surf/rh.varea_benson14
+      surf/lh.sigma_benson14  surf/rh.sigma_benson14
+      These files contain predictions of polar angle, eccentricity, visual-area
+      label, and pRF radius for each surface vertex in each hemisphere of the
+      subject's hemispheres. The files are, by default, in FreeSurfer's curv
+      format, but their format can be modified with the --surf-format flag.
+    * mri/angle_benson14.mgz
+      mri/eccen_benson14.mgz
+      mri/varea_benson14.mgz
+      mri/sigma_benson14.mgz
+      These contain the data from the above surface data projected into the
+      subject's 3D volume. Note that the volumes are oriented like Freesurfer's
+      mri/brain.mgz file; if you want to convert this to the orientation of your
+      original anatomical scan, use mri_convert:
+       > mri_convert -rl mri/rawavg.mgz mri/angle_benson14.mgz \
+                     mri/scanner.angle_benson14.mgz
+   The following options are accepted:
+    * --eccen-tag=|-y<tag>
+      --angle-tag=|-t<tag>
+      --label-tag=|-l<tag>
+      --sigma-tag=|-s<tag>
+      These options specify the output tag to use for the predicted measurement
+      that results from the registration. By default, these are
+      'eccen_benson14', 'angle_benson14', 'varea_benson14', and 'sigma_benson14'.
+      The output files have the name <hemi>.<tag>.mgz
+    * --surf-format=|-o<nifti|nii.gz|nii|mgh|mgz|curv>
+      --vol-format=|-v<nifti|nii.gz|nii|mgh|mgz>
+      These flags specify what format the output should be in; note that nii.gz
+      and nifti are identical; curv is a FreeSurfer curv (AKA morph data) file.
+    * --no-volume-export|-x
+      --no-surface-export|-z
+      These flags indicate that the various data produced and written to the
+      filesystem under normal execution should be suppressed. The volume export
+      refers to the predicted volume files exported to the subject's mri directory
+      and the surface export refers to the <hemi>.eccen_benson14.mgz and similar
+      files that are written to the subject's surf directory.
+    * --subjects-dir=|-d
+      Specifies additional subject directory search locations (in addition to the
+      SUBJECTS_DIR environment variable and the FREESURFER_HOME/subjects
+      directories, which are given here in descending search priority) when looking
+      for subjects by name. This option cannot be specified multiple times, but it
+      may contain : characters to separate directories, as in PATH.
+    * --no-overwrite|-n
+      This flag indicates that, when writing output files, no file should ever be
+      replaced, should it already exist.
+    * --template=|-t
+      Specifies the specific template that should be applied. By default this is
+      'Benson17', the 2017 version of the template originally described in the paper
+      by Benson et al. (2014). The option 'benson14' is also accepted. If the
+    * --reg=|-R<fsaverage|fsaverage_sym>
+      Specifies the registration to look for the template in. This is, by default,
+      fsaverage, but for the templates aligned to the fsaverage_sym hemisphere,
+      this should specify fsaverage_sym.
+    * --
+      This token, by itself, indicates that the arguments that remain should not be
+      processed as flags or options, even if they begin with a -.
+```
+
+Note that a list of subjects may be given after the `benson14_retinotopy` command name. Each of these may be the path to a FreeSurfer subject's directory or a subject's name, assuming that neuropythy is able to find your FreeSurfer subjects path(s) (see [neuropythy configuration](../Configuration) for details on telling neuropythy where your subjects are).
+
+The one drawback of the `benson14_retinotopy` command is that it can only put files in your subject's `surf/` and `mri/` directories--its output cannot be customized very much. For customized outputs, see the `predict_retinotopy` method above.
+
+
+
+## <a name="inference"/> Bayesian inference of retinotopic maps, given a small amount of measured retinotopy
+
+Neuropythy is also capable of making a high-quality estimate of a subject's retinotopic maps based on Bayesian inference. In this operation, the anatomically-defined atlas of retinotopy (see [above](#prediction)) is used as a prior of the retinotopic organization while the voxel-wise experimental measurements of retinotopy serve as the observation. This method is described in detail by [Benson and Winawer (2018)](https://doi.org/10.1101/325597).
+
+To perform Bayesian inference, you must first have measured retinotopic maps for a subject that you have also processed with FreeSurfer:
+
+1. **Solve the pRF models for your subjects retinotopy scan(s).** As of when this paper was published, we suggest using either [VistaSoft](https://github.com/vistalab/vistasoft/wiki) (retinotopy tutorial [here](https://github.com/vistalab/vistasoft/wiki/Ernie-Tutorials)) or  [analyzePRF](http://kendrickkay.net/analyzePRF/), as these tools yield all the necessary parameters for our tools. See [this page](https://noahbenson.github.io/Retinotopy-Tutorial/) for an informal tutorial on how retinotopy might be processed. The specific parameters needed are:
+
+    * Polar Angle: rotation around the visual field
+    * Eccentricity: visual field distance from the fovea
+    * Sigma/pRF Size: the &sigma; (standard deviation) parameter of the Gaussian pRF
+    * Variance Explained: the fraction of the BOLD-signal variance explained by the pRF model  
+2. **Project the pRF parameters onto the subject's cortical surface vertices.** Note that if you solved for these quantities on the surface (vertices) rather than in the volume (voxels), this step is not necessary. How to project data to the cortical surface is beyond the scope of this wiki, but [this tutorial](https://noahbenson.github.io/MRI-Geometry/) explains how such a transformation can be done with example code (specifically [this section](https://noahbenson.github.io/MRI-Geometry/#interp-vol)), and [this tutorial](https://noahbenson.github.io/Retinotopy-Tutorial/) ([this section](https://noahbenson.github.io/Retinotopy-Tutorial/#postproc-pRFs)) explains the process we used to create the surface files in this project.
+3. **Make sure your retinotopy parameter data are in the correct format.** In terms of file-formats, it is okay to store your surface data in a FreeSurfer 'curv' format file (also called a 'morph data' file in Python's [nibabel](http://nipy.org/nibabel/) library) or either an MGH/MGZ or a NifTI volume file with one non-unitary dimension. More importantly, your retinotopy parameters must be represented in the following ways:
+
+    * **Polar angle must be in degrees of rotation clockwise starting from the upper vertical meridian**. This means that the upper vertical meridian is 0°, the right horizontal meridian is 90°, the left horizontal meridian is -90°, and the lower vertical meridian is ±180°.
+    * **Eccentricity must be in degrees of visual angle from the fovea.**
+    * **Sigma/pRF size must be degrees of the visual field.**
+    * **Variance explained must be a fraction between *v* such that 0 &le; *v* &le; 1.**
+
+In the following bash code-block, we assume a couple things (make sure to change them if you copy-and-paste!):
+
+  * Your subject's FreeSurfer ID is *`sub001`* and your FreeSurfer `SUBJECTS_DIR` is *`/fs_subjects`* (so your subject's directory is *`/fs_subjects/sub001`*).
+  * You have written out the following surface-data files according to the guidelines above. Note that we assume here you are using MGZ files, but it shouldn't be an issue if you use a different compatible format.
+    * *`/fs_subjects/sub001/prfs/lh.meas_angle.mgz`*
+    * *`/fs_subjects/sub001/prfs/lh.meas_eccen.mgz`*
+    * *`/fs_subjects/sub001/prfs/lh.meas_sigma.mgz`*
+    * *`/fs_subjects/sub001/prfs/lh.meas_vexpl.mgz`*
+    * *`/fs_subjects/sub001/prfs/rh.meas_angle.mgz`*
+    * *`/fs_subjects/sub001/prfs/rh.meas_eccen.mgz`*
+    * *`/fs_subjects/sub001/prfs/rh.meas_sigma.mgz`*
+    * *`/fs_subjects/sub001/prfs/rh.meas_vexpl.mgz`*
+  * You expect the inferred retinotopy parameters to be written out to the directory *`/fs_subjects/sub001/prfs`*.
+
+To perform the inference, run in a terminal:
+```bash
+python -m neuropythy \
+   register_retinotopy sub001 \
+   --verbose \
+   --surf-outdir=/fs_subjects/sub001/prfs \
+   --surf-format="mgz" \ # may also be 'curv'
+   --vol-outdir=/fs_subjects/sub001/prfs \
+   --vol-format="mgz" \ # may also be 'nifti'
+   --lh-angle=/fs_subjects/sub001/prfs/lh.meas_angle.mgz \
+   --lh-eccen=/fs_subjects/sub001/prfs/lh.meas_eccen.mgz \
+   --lh-radius=/fs_subjects/sub001/prfs/lh.meas_sigma.mgz \
+   --lh-weight=/fs_subjects/sub001/prfs/lh.meas_vexpl.mgz \
+   --rh-angle=/fs_subjects/sub001/prfs/rh.meas_angle.mgz \
+   --rh-eccen=/fs_subjects/sub001/prfs/rh.meas_eccen.mgz \
+   --rh-radius=/fs_subjects/sub001/prfs/rh.meas_sigma.mgz \
+   --rh-weight=/fs_subjects/sub001/prfs/rh.meas_vexpl.mgz
+```
+
+This command will run for some time (usually less than 30 minutes) and will produce a set of inferred files (with the same basic data conventions as the input files). In addition, a pair of files (`lh.retinotopy.sphere.reg` and `rh.retinotopy.sphere.reg`) which are the subject's cortical surfaces registered to the model of retinotopy. The only other output files that require additional explanation are the `varea` files (e.g., `lh.inferred_varea.mgz`). These files contain the visual area labels for each vertex. Any vertex whose label is 0 is not predicted to be part of any visual area, and any inferred parameter for this vertex in the other inferred files should be ignored. For a vertex whose label is not 0, the labels are as in the section on predicting retinotopy [above](#prediction).
+
+**Warning**: Currently, we have not validated the error or accuracy of areas beyond V1-V3. We include them as a demonstration and guide for future researchers, but we do not endorse the predictions as accurate or valid. Use these predictions at your own risk.
+
+For further information about how to use the Bayesian inference features of neuropythy, visit this [OSF wiki page](https://osf.io/knb5g/wiki/Usage/).
+
+
+## <a name="conversion"/> Conversion of retinotopy fields between various forms
+
+Different labs and programs use different conventions when storing and computing over retinotopic maps. Some use cartesian coordinates (`x`, `y`) to specify visual field positions while others use polar angle, meaning rotation clockwise in degrees from the upper vertical meridian, and eccentricity; still others might use polar angle but mean rotation counterclockwise in radians from the right horizontal meridian. A few utilities written into neuropythy are designed to help deal with some of these common formats.
+
+### The `as_retinotopy` function
+
+To be continued...
