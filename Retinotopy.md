@@ -55,7 +55,7 @@ tuple([sorted(retino.keys()) for retino in (lh_retino, rh_retino)])
 <a name="retinonames"/>
 The values in the returned dictionaries should be interpreted as follows (but see also `neuropythy.vision.as_retinotopy` below):
 
-* **`'angle'`**. The polar angle is reported in degrees of rotation around the visual field in the clockwise direction with `0°` indicating the upper vertical meridian. So `+90°` is the right horizontal meridian, `-90°` is the left horizontal meridian, and `±180°` is the lower vertical meridian.
+* **`'angle'`**. The polar angle is reported in degrees of rotation around the visual field in the clockwise direction with `0°` indicating the upper vertical meridian. So `+90°` is the right horizontal meridian, `-90°` is the left horizontal meridian, and `±180°` is the lower vertical meridian. Currently, `predict_retinotopy` only returns a symmetric polar angle map, meaning that for both right and left hemispheres, the polar angle will be positive with 0 indicating the UVM and 180 indicating the LVM, but starting in version 1.0.0, it will be possible to set the optional argument `sym_angle` to `False` in order to return a full (-180° to 180°) polar angle map.
 * **`'eccen'`**. The eccentricity is the distance of the pRF center from the fovea, reported in degrees of the visual field.
 * **`'sigma'`**. The pRF size or radius is the standard deviation of the Gaussian blob used to model the pRF in degrees of visual angle.
 * **`'varea'`**. The integer visual area label of each vertex; 0 indicates no visual area. The remaining visual areas can be found as follows:
