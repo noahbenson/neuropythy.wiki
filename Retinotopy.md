@@ -256,7 +256,7 @@ To convert between the various ways of encoding retinotopy, neuropythy understan
 
 [![Neuropythy's Retinotopy Styles](files/retinotopystyles.png "Neuropythy's Retinotopy Styles")](files/retinotopystyles.pdf)
 
-To use `as_retinotopy()`, simply pass it a retinotopy dataset (such as that returned by `retinotopy_data()` and the name of an output style. The function both examines the property names in the input retinotopy dataset to deduce the input style and converts those data into the output style. The input style is entirely determined by the names of the properties, as shown in the image above.
+To use `as_retinotopy()`, simply pass it a retinotopy dataset (such as that returned by `retinotopy_data()`) and the name of an output style. The function both examines the property names in the input retinotopy dataset to deduce the input style and converts those data into the output style. The input style is entirely determined by the names of the properties, as shown in the image above.
 
 A critical thing to keep in mind about `as_retinotopy` is that it always returns a tuple of property values, *not* a dictionary. So if you request `'geographical'` coordinates, it will yield `(x,y)`, and if you request `'visual'` you will get `(polar_angle, eccentricity)`.
 
