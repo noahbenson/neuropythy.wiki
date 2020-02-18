@@ -282,6 +282,8 @@ Note that the `clean_retinotopy()` function is not fast and may require time on 
 
 It is highly recommended that one provide a set of visual area labels (one integer label per vertex) when cleaning retinotopy. The visual area labels may conform to neuropythy's `ny.vision.visual_area_names`, `ny.vision.visual_area_numbers`, and `ny.vision.visual_area_fieldsigns`, or the fieldsigns for each label may be given via an optional argument. As long as a fieldsign can be assigned to each area accurately, the cleaning has considerably more power to accurately smooth the maps.
 
+### Method
+
 During cleaning of the retinotopic maps, the routine attempts to minimize the sum of the following terms by moving the mesh vertices around in the visual field:
 * A term that gets larger the more each vertex moves away from it's measured/initial pRF position;
 * A term that gets larger as the neighboring vertices in the mesh get farther apart in visual space; i.e., this enforces smoothness in space on the cortex;
@@ -290,3 +292,6 @@ During cleaning of the retinotopic maps, the routine attempts to minimize the su
 
 This method is still somewhat experimental, so its precise default parameters will likely change in the future.
 
+### Further details
+
+The function documentation for the `clean_retinotopy` function as well as that of the `clean_retinotopy_potential` function provide sunstantial additional information if you are trying to learn about the cleaning method. You can see this via `help(ny.vision.clean_retinotopy)`.
