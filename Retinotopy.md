@@ -254,7 +254,7 @@ Notes:
 
 To convert between the various ways of encoding retinotopy, neuropythy understands a set of retinotopy "styles" and can convert between them using the `as_retinotopy` function. The styles understood by neuropythy are given below:
 
-![Neuropythy's Retinotopy Styles](files/retinotopystyles.png "Neuropythy's Retinotopy Styles")]
+[![Neuropythy's Retinotopy Styles](files/retinotopystyles.png "Neuropythy's Retinotopy Styles")]](files/retinotopystyles.pdf)
 
 ([Larger PDF version of the above image.](files/retinotopystyles.pdf))
 
