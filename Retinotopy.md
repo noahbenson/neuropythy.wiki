@@ -53,9 +53,10 @@ tuple([sorted(retino.keys()) for retino in (lh_retino, rh_retino)])
 ```
 
 <a name="retinonames"/>
+
 The values in the returned dictionaries should be interpreted as follows (but see also `neuropythy.vision.as_retinotopy` below):
 
-* **`'angle'`**. The polar angle is reported in degrees of rotation around the visual field in the clockwise direction with `0°` indicating the upper vertical meridian. So `+90°` is the right horizontal meridian, `-90°` is the left horizontal meridian, and `±180°` is the lower vertical meridian. Currently, `predict_retinotopy` only returns a symmetric polar angle map, meaning that for both right and left hemispheres, the polar angle will be positive with 0 indicating the UVM and 180 indicating the LVM, but starting in version 1.0.0, it will be possible to set the optional argument `sym_angle` to `False` in order to return a full (-180° to 180°) polar angle map.
+* **`'angle'`**. The polar angle is reported in degrees of rotation around the visual field in the clockwise direction with `0°` indicating the upper vertical meridian. So `+90°` is the right horizontal meridian, `-90°` is the left horizontal meridian, and `±180°` is the lower vertical meridian. Currently, `predict_retinotopy` only returns a symmetric polar angle map, meaning that for both right and left hemispheres, the polar angle will be positive with 0 indicating the UVM and 180 indicating the LVM, but it is possible to set the optional argument `sym_angle` to `False` in order to return a full (-180° to 180°) polar angle map.
 * **`'eccen'`**. The eccentricity is the distance of the pRF center from the fovea, reported in degrees of the visual field.
 * **`'sigma'`**. The pRF size or radius is the standard deviation of the Gaussian blob used to model the pRF in degrees of visual angle.
 * **`'varea'`**. The integer visual area label of each vertex; 0 indicates no visual area. The remaining visual areas can be found as follows:
@@ -69,6 +70,8 @@ The values in the returned dictionaries should be interpreted as follows (but se
   ```
 
 Once these maps have been generated, they can be saved to disk using `ny.save()`.
+
+Note that, although the keys in the returned dictionary include names like `'angle'`, these key names are a holdover from much older code and does not conform to neuropythy's typical naming of retinotopy properties; under normal circumstances, these properties would be called `'polar_angle'`, `'eccentricity'`, `'radius'`, and `'visual_area'`. This behavior can be fixed, however, by passing the optional argument `names='properties'`. For more information see the `as_retinotopy` section below.
 
 ### Using the `benson14_retinotopy` command
 
@@ -215,6 +218,46 @@ For further information about how to use the Bayesian inference features of neur
 
 Different labs and programs use different conventions when storing and computing over retinotopic maps. Some use cartesian coordinates (`x`, `y`) to specify visual field positions while others use polar angle, meaning rotation clockwise in degrees from the upper vertical meridian, and eccentricity; still others might use polar angle but mean rotation counterclockwise in radians from the right horizontal meridian. A few utilities written into neuropythy are designed to help deal with some of these common formats.
 
+### The `retinotopy_data` function
+
+One simple tool for extracting retinotopic mapping parameter data from an object with properties or from a dictionary of properties is the `neuropythy.retinotopy_data` function. Its typical use is to find retinotopy data that is part of a `Cortex` (subject hemisphere) object and that has a particular prefix.
+
+Example:
+```python
+>>> import neuropythy as ny
+>>> sub = ny.hcp_subject(111312)
+# There are many sets of retinotopic properties on some HCP subjects.
+>>> [k for k in sub.lh.properties.keys() if k.endswith('eccentricity')]
+['prf_eccentricity',
+ 'lowres-prf_eccentricity',
+ 'split1-lowres-prf_eccentricity',
+ 'split2-lowres-prf_eccentricity',
+ 'highres-prf_eccentricity',
+ 'split1-highres-prf_eccentricity',
+ 'split2-highres-prf_eccentricity']
+
+# We can extract a particular one: the dataset starting with 'prf_'.
+>>> ny.retinotopy_data(sub.lh, 'prf_')
+{'polar_angle': array([...]),
+ 'eccentricity': array([...]),
+ 'radius': array([...]),
+ 'variance_explained': array([...])}
+```
+
+Notes:
+* The returned retinotopy dictionary is *always* in neuropythy's `'visual'` style (see `as_retinotopy`, below); this means that it will always have a `'polar_angle'` and `'eccentricity'` property. This means that even if the properties are specified as `x` and `y`, the polar angle and eccentricity will be returned.
+* If a property matching `'variance_explainend'` is found, it is included; the same is true of `'radius'` and `'visual_area'`. In fact, `retinotopy_data` understands a variety of common aliases for these properties, which can be examined via `neuropythy.vision.retinotopic_property_aliases`.
+* The second argument (`'prf_'` in the example above) can be omitted or can be one of a few special strings: `'any'`, `'empirical'`,`'model'`, or `'none'`. In each of these cases but the last, the function will search for *any* set of retinotopy data with a common set of prefixes; in the middle two cases, only a specific subset of prefixes and suffixes are searched for each case (use of these are deprecated but remain included). If `'none'` is passed, then only properties such as `'polar_angle'` (i.e., without any prefix) will be searched.
+
+
 ### The `as_retinotopy` function
 
-To be continued...
+To convert between the various ways of encoding retinotopy, neuropythy understands a set of retinotopy "styles" and can convert between them using the `as_retinotopy` function. The styles understood by neuropythy are given below:
+
+[![Neuropythy's Retinotopy Styles]({{ site.baseurl }}/files/retinotopystyles.png "Neuropythy's Retinotopy Styles")]({{ site.baseurl }}/files/retinotopystyles.pdf))
+
+To use `as_retinotopy()`, simply pass it a retinotopy dataset (such as that returned by `retinotopy_data()` and the name of an output style. The function both examines the property names in the input retinotopy dataset to deduce the input style and converts those data into the output style. The input style is entirely determined by the names of the properties, as shown in the image above.
+
+
+
+
