@@ -258,6 +258,35 @@ To convert between the various ways of encoding retinotopy, neuropythy understan
 
 To use `as_retinotopy()`, simply pass it a retinotopy dataset (such as that returned by `retinotopy_data()` and the name of an output style. The function both examines the property names in the input retinotopy dataset to deduce the input style and converts those data into the output style. The input style is entirely determined by the names of the properties, as shown in the image above.
 
+A critical thing to keep in mind about `as_retinotopy` is that it always returns a tuple of property values, *not* a dictionary. So if you request `'geographical'` coordinates, it will yield `(x,y)`, and if you request `'visual'` you will get `(polar_angle, eccentricity)`.
 
 
+
+## <a name="smoothing"/> Principled smoothing of retinotopic maps
+
+Smoothing retinotopic maps in the volume or on the cortex is a common technique, especially for visual display of the maps. However, there are reasons to avoid smoothing as well:
+* With most kernel-based smoothing, such as the common Gaussian-smoothing, data will always be attenuated away from the extrema of the distribution; for a particular visual area, e.g., V1, this means that V1's data will take up less of the visual field the more they are smoothed, while cortical magnification around the horizontal meridian will grow.
+* Many sources of noise, such as vessel artifacts and partial voluming, produce consistent noise in the retinotopic maps that are spatially correlated (i.e., a large blob or smear on the cortical surface is noise). These sources of noise can also yield high-quality fits to pRF models and can be consistent across scans. Such noise is difficult to deal with using traditional smoothing methods and can even be exacerbated by them.
+
+Neuropythy has a built-in function for smoothing retinotopic maps that attempts to get around these problems by minimizing a complicated function of the retinotopic parameters. This function calculates the likelihood of a model that exploits information about the layout of the maps on the cortical surface. Although a complete description of this method is beyond the scope of this wiki-page, a brief overview is given below.
+
+### Usage
+
+```python
+>>> import neuropythy as ny
+>>> sub = ny.hcp_subject(111312)
+>>> (clean_polang, clean_eccen) = ny.vision.clean_retinotopy(sub.lh, 'prf_')
+```
+
+Note that the `clean_retinotopy()` function is not fast and may require time on the order of hours if run on a high-resolution mesh or using a slower computer.
+
+It is highly recommended that one provide a set of visual area labels (one integer label per vertex) when cleaning retinotopy. The visual area labels may conform to neuropythy's `ny.vision.visual_area_names`, `ny.vision.visual_area_numbers`, and `ny.vision.visual_area_fieldsigns`, or the fieldsigns for each label may be given via an optional argument. As long as a fieldsign can be assigned to each area accurately, the cleaning has considerably more power to accurately smooth the maps.
+
+During cleaning of the retinotopic maps, the routine attempts to minimize the sum of the following terms by moving the mesh vertices around in the visual field:
+* A term that gets larger the more each vertex moves away from it's measured/initial pRF position;
+* A term that gets larger as the neighboring vertices in the mesh get farther apart in visual space; i.e., this enforces smoothness in space on the cortex;
+* A term that is large for triangles in the mesh whose fieldsign does not match that of their vertices' labels and is small when the fieldsign does match;
+* A term that gets larger as the difference between the cortical magnification of neighboring triangles in the mesh gets larger.
+
+This method is still somewhat experimental, so its precise default parameters will likely change in the future.
 
