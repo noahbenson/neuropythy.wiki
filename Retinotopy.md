@@ -256,8 +256,6 @@ To convert between the various ways of encoding retinotopy, neuropythy understan
 
 [![Neuropythy's Retinotopy Styles](files/retinotopystyles.png "Neuropythy's Retinotopy Styles")](files/retinotopystyles.pdf)
 
-([Larger PDF version of the above image.](files/retinotopystyles.pdf))
-
 To use `as_retinotopy()`, simply pass it a retinotopy dataset (such as that returned by `retinotopy_data()` and the name of an output style. The function both examines the property names in the input retinotopy dataset to deduce the input style and converts those data into the output style. The input style is entirely determined by the names of the properties, as shown in the image above.
 
 
